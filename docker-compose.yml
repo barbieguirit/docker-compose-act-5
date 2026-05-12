@@ -1,0 +1,62 @@
+services:
+  platform_docker-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: BarbieGuirit-app
+    ports:
+      - "${APP_PORT:-9090}:80"
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      DATABASE_URL: "mysql://${MYSQL_USER:-appuser}:${MYSQL_PASSWORD:-apppassword}@platform_docker-db:3306/${MYSQL_DATABASE:-productsdb}?serverVersion=8.0.32&charset=utf8mb4"
+    depends_on:
+      platform_docker-db:
+        condition: service_healthy
+    networks:
+      - platform-network
+    restart: unless-stopped
+
+  platform_docker-db:
+    image: mysql:8.0
+    container_name: BarbieGuirit-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-productsdb}
+      MYSQL_USER: ${MYSQL_USER:-appuser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-apppassword}
+    ports:
+      - "${DB_PORT:-3307}:3306"
+    volumes:
+      - platform-db-data:/var/lib/mysql
+    networks:
+      - platform-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "--password=${MYSQL_ROOT_PASSWORD:-rootpassword}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  platform_docker-phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: BarbieGuirit-phpmyadmin
+    ports:
+      - "${PMA_PORT:-8080}:80"
+    environment:
+      PMA_HOST: platform_docker-db
+      PMA_PORT: 3306
+      PMA_USER: ${MYSQL_USER:-appuser}
+      PMA_PASSWORD: ${MYSQL_PASSWORD:-apppassword}
+    depends_on:
+      - platform_docker-db
+    networks:
+      - platform-network
+    restart: unless-stopped
+
+volumes:
+  platform-db-data:
+
+networks:
+  platform-network:
+    driver: bridge

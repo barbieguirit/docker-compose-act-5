@@ -80,3 +80,30 @@ When everything is working:
 | Naming conventions (services & containers) | 5      |
 | Explanation / Understanding                | 15     |
 | **Total**                                  | **60** |
+
+---
+
+## How to Run (for demo)
+
+0. In `.env` (or by exporting env vars in your shell), set:
+
+        - `STUDENT_NAME` (controls container names)
+        - `APP_PORT`, `PMA_PORT`, `DB_PORT` (published ports)
+        - `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` (phpMyAdmin login)
+
+1. Start the containers:
+
+        - `docker compose -f docker-compose.yml up --build`
+        - If you previously ran other compose files in this folder and see extra containers, use:
+            `docker compose -f docker-compose.yml up -d --remove-orphans`
+
+2. Open in browser:
+
+    - App: `http://localhost:9090` (or `${APP_PORT}` if you changed it)
+    - phpMyAdmin: `http://localhost:8080` (or `${PMA_PORT}` if you changed it)
+
+3. phpMyAdmin login (from `.env`):
+
+    - Server: `platform_docker-db`
+    - Username: `appuser`
+    - Password: `apppassword`
